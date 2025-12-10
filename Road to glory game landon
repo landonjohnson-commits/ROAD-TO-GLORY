@@ -1,0 +1,542 @@
+ :root{--bg:#071027;--card:#0e1726;--accent:#ff9f43;--muted:#9fb0c8}
+  html,body{height:100%;margin:0;font-family:Inter, system-ui, "Segoe UI", Roboto, Arial;background:
+    linear-gradient(180deg,#031024 0%, #07152b 70%);color:#e8f2ff}
+  .container{max-width:1100px;margin:18px auto;padding:18px;display:grid;grid-template-columns:320px 1fr;gap:16px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:14px;border-radius:12px;
+        box-shadow:0 8px 40px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.03)}
+  h1{margin:0 0 6px;font-size:18px}
+  .stats .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .bar{height:12px;border-radius:8px;background:rgba(255,255,255,0.04);overflow:hidden;flex:1;margin-left:8px}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ff6a6a)}
+  button{padding:8px 10px;border-radius:8px;border:none;background:var(--accent);color:#051023;font-weight:700;cursor:pointer}
+  button.alt{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--accent)}
+  .log{height:220px;overflow:auto;padding:8px;background:rgba(255,255,255,0.02);border-radius:8px;font-size:13px}
+  .controls{display:flex;flex-direction:column;gap:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .small{font-size:13px;color:var(--muted)}
+  canvas{background:#041426;border-radius:8px;width:100%;height:200px;display:block}
+  footer{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+  .topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  input[type=range]{width:100%}
+  .money{color:#bfffb6;font-weight:700}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <h1>Road to Glory</h1>
+    <div class="topline">
+      <div><strong id="playerName">Player</strong></div>
+      <div class="small">Season: <strong id="seasonLabel">Freshman Year</strong></div>
+    </div>
+
+    <div class="stats" id="leftStats">
+      <!-- populated by JS -->
+    </div>
+
+    <div style="margin-top:10px" class="controls">
+      <button id="nextDay">Next Day →</button>
+      <div class="grid2">
+        <button id="train">Train (skill ↑, energy ↓)</button>
+        <button class="alt" id="study">Study (grades ↑, energy ↓)</button>
+      </div>
+      <div class="grid2">
+        <button id="interview">Do Interview (rep/coach/gpa impact)</button>
+        <button class="alt" id="shop">Go Shopping (spend cash)</button>
+      </div>
+      <div class="grid2">
+        <button id="playGame">Play Game (if selected)</button>
+        <button class="alt" id="autoGame">Auto-sim Game</button>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button id="saveBtn" class="alt">Save</button>
+        <button id="resetBtn" class="alt">Hard Reset</button>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <div class="small">Energy</div>
+      <input type="range" id="energySlider" min="0" max="100" readonly>
+      <div class="small">Money: <span id="money" class="money">$0</span>  |  Reputation: <strong id="repText">0</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="topline">
+      <div>
+        <strong id="headline">Freshman Season — Week <span id="week">1</span></strong>
+        <div class="small" id="teamInfo">College Team: State U | Coach: Coach Carter-ish</div>
+      </div>
+      <div style="text-align:right">
+        <div class="small">GPA: <strong id="gpa">0.00</strong></div>
+        <div class="small">Skill: <strong id="skill">0</strong></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:12px">
+      <div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="flex:1">
+            <canvas id="field" width="700" height="280"></canvas>
+          </div>
+          <div style="width:320px">
+            <strong>Season Summary</strong>
+            <div class="small" id="seasonSummary">No games yet.</div>
+            <div style="margin-top:8px">
+              <div class="small">Season Score</div>
+              <div style="height:12px;background:rgba(255,255,255,0.03);border-radius:6px;margin-top:6px">
+                <div id="seasonBar" style="height:100%;width:0%;background:linear-gradient(90deg,#8ef3a9,#7ec8ff);border-radius:6px"></div>
+              </div>
+            </div>
+            <div style="margin-top:10px">
+              <div class="small">Awards / Achievements</div>
+              <div id="awards" class="small">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <strong>Decisions</strong>
+          <p class="small">You can do interviews, train, study, party, volunteer, or shop. Choices affect attributes and your road to the draft.</p>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="party">Go to Party</button>
+            <button id="volunteer" class="alt">Volunteer</button>
+            <button id="recover" class="alt">Nap / Recover</button>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <strong>Draft / Career</strong>
+          <p class="small" id="draftText">You are in college. After seasons you can declare for draft if your season is strong.</p>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="declareDraft">Declare for NFL Draft</button>
+            <button id="stayAnother" class="alt">Stay Another Season</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <strong>Log</strong>
+        <div class="log" id="log"></div>
+
+        <div style="margin-top:10px">
+          <strong>Interview Options</strong>
+          <p class="small">Pick a tone for interviews — affects rep and coach trust.</p>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+            <button id="hype">Hype Answer (rep↑, coach↓ maybe)</button>
+            <button id="humble" class="alt">Humble Answer (coach↑, rep small)</button>
+            <button id="controversial">Hot Take (big rep change, risk)</button>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <strong>Shop</strong>
+          <div class="small">Spend cash on gear or flex items. Gives rep or small skill boosts.</div>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <button id="buyJersey">$150 Jersey (rep+4)</button>
+            <button id="buyShoes" class="alt">$500 Shoes (skill+3)</button>
+            <button id="buyCar">$5000 Car (rep+20, money big)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Tip: balance training, school, media, and swag. You don't win the draft by only playing.</footer>
+  </div>
+</div>
+
+<script>
+/* -------------------------
+  Road to Glory — single file
+  - college seasons -> NFL draft
+  - interviews, shopping, awards (Heisman), auto-sim/playing
+  - save/load in localStorage
+---------------------------*/
+
+const defaultState = {
+  name: 'Ty Player',
+  year: 1, // 1=freshman
+  week: 1, // week in season (1-12)
+  seasonWeeks: 12,
+  energy: 80,
+  skill: 45,
+  grades: 72,
+  rep: 25,
+  coachTrust: 30,
+  money: 300, // start cash
+  seasonPerformance: 0, // accumulative for awards/draft
+  seasonGames: 0,
+  awards: [],
+  inNFL: false,
+  nflTeam: null,
+  career: [],
+  log: [],
+  declaredDraft: false,
+  gamesPlayedThisSeason: 0,
+  totalSeasonsPlayed: 0
+};
+
+let S = loadState();
+
+function saveState(){ localStorage.setItem('rtg_state_v1', JSON.stringify(S)); addLog('Game saved.'); updateUI(); }
+function hardReset(){
+  if(confirm('Hard reset your save? This will erase progress.')) {
+    localStorage.removeItem('rtg_state_v1');
+    S = JSON.parse(JSON.stringify(defaultState));
+    S.name = prompt('Pick a player name:', S.name) || S.name;
+    addLog('New game started as ' + S.name);
+    saveState(); updateUI();
+  }
+}
+function loadState(){
+  const raw = localStorage.getItem('rtg_state_v1');
+  if(raw) {
+    try { const parsed = JSON.parse(raw); return parsed; }
+    catch(e){ return JSON.parse(JSON.stringify(defaultState)); }
+  }
+  const st = JSON.parse(JSON.stringify(defaultState));
+  st.name = prompt('Enter your player name:', st.name) || st.name;
+  return st;
+}
+
+/* ====== UI helpers ====== */
+const el = id => document.getElementById(id);
+function clamp(v,a=0,b=100){ return Math.max(a, Math.min(b, v)); }
+function addLog(txt){
+  const logEl = el('log');
+  const t = document.createElement('div');
+  t.textContent = `[Y${S.year} W${S.week}] ${txt}`;
+  logEl.prepend(t);
+  S.log.unshift({time:Date.now(),text:txt});
+  // cap log length
+  if(S.log.length>200) S.log.pop();
+}
+function updateUI(){
+  el('playerName').textContent = S.name;
+  el('seasonLabel').textContent = yearName(S.year);
+  el('week').textContent = S.week;
+  el('teamInfo').textContent = `College Team: State U  |  Coach Trust: ${Math.round(S.coachTrust)}`;
+  el('gpa').textContent = gpa(S.grades).toFixed(2);
+  el('skill').textContent = Math.round(S.skill);
+  el('repText').textContent = Math.round(S.rep);
+  el('money').textContent = '$' + Math.round(S.money);
+  el('energySlider').value = Math.round(S.energy);
+  // left stats
+  el('leftStats').innerHTML = `
+    <div class="row"><div>Energy</div><div style="flex:1;margin-left:8px"><div class="bar"><i style="width:${S.energy}%"></i></div></div></div>
+    <div class="row"><div>Skill</div><div style="flex:1;margin-left:8px"><div class="bar"><i style="width:${S.skill}%"></i></div></div></div>
+    <div class="row"><div>Grades</div><div style="flex:1;margin-left:8px"><div class="bar"><i style="width:${S.grades}%"></i></div></div></div>
+    <div class="row"><div>Rep</div><div style="flex:1;margin-left:8px"><div class="bar"><i style="width:${S.rep}%"></i></div></div></div>
+    <div class="row"><div>Coach</div><div style="flex:1;margin-left:8px"><div class="bar"><i style="width:${S.coachTrust}%"></i></div></div></div>
+  `;
+  // season summary
+  el('seasonSummary').textContent = `Games: ${S.seasonGames}  |  Season Score: ${Math.round(S.seasonPerformance)}`;
+  const seasonPercent = clamp(S.seasonPerformance / 300 * 100, 0, 100);
+  el('seasonBar').style.width = seasonPercent + '%';
+  el('awards').textContent = S.awards.length ? S.awards.join(', ') : '—';
+  // draft
+  el('draftText').textContent = S.inNFL ? `You play for ${S.nflTeam} in the NFL.` : `After each season you can declare for the NFL Draft. High season performance increases draft stock.`;
+}
+
+/* ====== Utilities ====== */
+function yearName(y){
+  if(y===1) return 'Freshman Year';
+  if(y===2) return 'Sophomore Year';
+  if(y===3) return 'Junior Year';
+  if(y===4) return 'Senior Year';
+  return `Year ${y}`;
+}
+function gpa(grades){ return (grades/100)*4.0; }
+
+/* ====== Core actions ====== */
+function nextDay(){
+  // small daily decay & chance events
+  S.week++;
+  if(S.week > S.seasonWeeks){
+    endSeason();
+  } else {
+    S.energy = clamp(S.energy - 8 + Math.random()*4);
+    S.grades = clamp(S.grades - 0.6);
+    // occasional minor coach trust drift
+    S.coachTrust = clamp(S.coachTrust - 0.3 + (Math.random()-0.5));
+    addLog('You moved forward through the week.');
+    saveState();
+    updateUI();
+  }
+}
+
+function train(){
+  const e = 12;
+  if(S.energy < e){ addLog('Too tired to train.'); return; }
+  S.skill = clamp(S.skill + 5 + Math.random()*3);
+  S.energy = clamp(S.energy - e);
+  S.coachTrust = clamp(S.coachTrust + 2);
+  addLog('Intense training. Skill up.');
+  saveState(); updateUI();
+}
+
+function study(){
+  const e = 8;
+  if(S.energy < e){ addLog('Too tired to study.'); return; }
+  S.grades = clamp(S.grades + 6 + Math.random()*4);
+  S.energy = clamp(S.energy - e);
+  addLog('You ground out study time — grades improved.');
+  saveState(); updateUI();
+}
+
+function party(){
+  S.rep = clamp(S.rep + 10 + Math.random()*6);
+  S.energy = clamp(S.energy - 20);
+  S.grades = clamp(S.grades - 9);
+  S.coachTrust = clamp(S.coachTrust - 7);
+  addLog('Party mode. Rep rose, grades and coach trust took a hit.');
+  saveState(); updateUI();
+}
+
+function volunteer(){
+  S.rep = clamp(S.rep + 6);
+  S.energy = clamp(S.energy - 6);
+  S.coachTrust = clamp(S.coachTrust + 1);
+  addLog('You volunteered — wholesome rep boost.');
+  saveState(); updateUI();
+}
+
+function recover(){
+  S.energy = clamp(S.energy + 25);
+  addLog('Nap time. Energy recovered.');
+  saveState(); updateUI();
+}
+
+/* === Interviews ===
+  choices: hype (rep up, coach maybe down), humble (coach up), controversial (big swing)
+*/
+function interviewTone(tone){
+  if(tone === 'hype'){
+    S.rep = clamp(S.rep + 8 + Math.random()*4);
+    S.coachTrust = clamp(S.coachTrust - 3);
+    S.money = clamp(S.money + 40); // maybe paid promo
+    addLog('You hyped it up on the mic — fans loved it. Coach less impressed.');
+  } else if(tone === 'humble'){
+    S.rep = clamp(S.rep + 3);
+    S.coachTrust = clamp(S.coachTrust + 6);
+    S.grades = clamp(S.grades + 1);
+    addLog('Humble interview. Coach trusts you more.');
+  } else {
+    // controversial
+    const swing = (Math.random()*120-60); // -60..+60
+    S.rep = clamp(S.rep + Math.round(swing/6));
+    S.coachTrust = clamp(S.coachTrust - Math.round(Math.abs(swing)/12));
+    addLog(`You said a hot take. Media went wild (${swing>0?'+':'-'}${Math.round(Math.abs(swing)/6)} rep).`);
+  }
+  saveState(); updateUI();
+}
+
+/* === Shopping === */
+function shop(item){
+  if(item === 'jersey'){
+    if(S.money < 150){ addLog('Not enough cash for a jersey.'); return; }
+    S.money -= 150;
+    S.rep = clamp(S.rep + 4);
+    addLog('Bought a jersey. Flex level +1.');
+  } else if(item === 'shoes'){
+    if(S.money < 500){ addLog('Not enough cash for shoes.'); return; }
+    S.money -= 500;
+    S.skill = clamp(S.skill + 3);
+    addLog('Fresh kicks — skill practice feels better.');
+  } else if(item === 'car'){
+    if(S.money < 5000){ addLog('Not enough money for a car.'); return; }
+    S.money -= 5000;
+    S.rep = clamp(S.rep + 20);
+    addLog('You copped a car. Big rep flex.');
+  }
+  saveState(); updateUI();
+}
+
+/* === Game play / auto-sim ===
+   Each week we simulate (or user can "play") — gives seasonPerformance points
+*/
+function playGameInteractive(){
+  // small interactive visual: click to pick power similar to simpler mini-game
+  if(S.energy < 25){ addLog('Too tired to play this week.'); return; }
+  if(S.coachTrust < 25){ addLog('Coach isn\'t ready to play you yet. Work on trust.'); return; }
+  // simple meter prompt
+  const power = Math.floor(Math.random()*60 + 20); // 20..80, pretend user timing
+  const accuracy = 100 - Math.abs((S.skill) - power);
+  const chance = clamp(S.skill*0.5 + S.coachTrust*0.4 + accuracy*0.1, 0, 100);
+  const roll = Math.random()*100;
+  S.energy = clamp(S.energy - 25);
+  S.seasonGames++;
+  S.gamesPlayedThisSeason++;
+  S.seasonPerformance += Math.max(5, chance/2 + (Math.random()*10)); // accumulate
+  if(roll < chance){
+    S.rep = clamp(S.rep + 6);
+    S.skill = clamp(S.skill + 1);
+    S.coachTrust = clamp(S.coachTrust + 3);
+    addLog('You had a standout performance this game. Crowd loved it.');
+  } else {
+    S.rep = clamp(S.rep - 2);
+    S.coachTrust = clamp(S.coachTrust - 1);
+    addLog('It was a rough outing. Learn and move on.');
+  }
+  saveState(); updateUI();
+}
+
+function autoSimGame(){
+  if(S.energy < 15){ addLog('Too tired for a sim.'); return; }
+  const chance = clamp(S.skill*0.5 + S.coachTrust*0.35 + (Math.random()*30-15), 0, 100);
+  const roll = Math.random()*100;
+  S.energy = clamp(S.energy - 15);
+  S.seasonGames++;
+  S.gamesPlayedThisSeason++;
+  S.seasonPerformance += Math.max(3, chance/3 + (Math.random()*8));
+  if(roll < chance){
+    S.rep = clamp(S.rep + 4);
+    S.skill = clamp(S.skill + 0.5);
+    S.coachTrust = clamp(S.coachTrust + 2);
+    addLog('Auto-sim: you impressed the coaches this week.');
+  } else {
+    S.rep = clamp(S.rep - 1);
+    addLog('Auto-sim: not your best week.');
+  }
+  saveState(); updateUI();
+}
+
+/* === Season end logic === */
+function endSeason(){
+  addLog('Season ended — evaluating performance...');
+  // evaluate awards
+  const perf = S.seasonPerformance; // higher is better
+  // Heisman-like award if perf > threshold and high rep/skill
+  if(perf > 220 && S.rep > 40 && S.skill > 60){
+    S.awards.push('Heisman Trophy');
+    addLog('YOU WON THE HEISMAN!!! Legendary season.');
+    S.money += 2000;
+  } else if(perf > 170){
+    S.awards.push('All-Conference');
+    addLog('Solid season — All-Conference honors.');
+    S.money += 700;
+  } else {
+    addLog('Season was meh. Use the offseason to grind.');
+  }
+  // season summary pushes to career
+  S.career.push({
+    year: S.year,
+    seasonPerformance: S.seasonPerformance,
+    awards: [...S.awards.slice(-2)]
+  });
+  S.totalSeasonsPlayed++;
+  // offseason effects: restore some energy, small grade adjustments
+  S.energy = clamp(S.energy + 40);
+  S.grades = clamp(S.grades - 3 + Math.random()*4);
+  // let user decide to declare or stay (but we auto-prompt with default)
+  saveState();
+  updateUI();
+  // increment year, reset season counters if staying another year (game flow)
+  S.year++;
+  S.week = 1;
+  S.seasonPerformance = 0;
+  S.seasonGames = 0;
+  S.gamesPlayedThisSeason = 0;
+  S.declaredDraft = false;
+  addLog('Offseason: year advanced. You can declare for the draft or play another college season.');
+  // If the player already reached senior or wants to go pro automatically consider draft possibility
+  saveState(); updateUI();
+}
+
+/* === Draft logic ===
+   If declared, compute draft stock from season history, skill, rep, coachTrust, awards, grades
+*/
+function declareDraft(){
+  if(S.inNFL){ addLog('You already in the NFL.'); return; }
+  // compute draftStock (0-100)
+  let stock = S.skill*0.5 + S.rep*0.3 + S.coachTrust*0.2;
+  stock += S.awards.includes('Heisman Trophy') ? 25 : 0;
+  stock += (S.career.reduce((a,c)=>a + c.seasonPerformance,0) / Math.max(1,S.career.length))/20;
+  stock = clamp(stock, 0, 100);
+  addLog(`You declared for the draft. Scouts evaluate your stock...`);
+  // simple draft pick: 0-15 = 1st round, 16-40 = 2-3, etc
+  const pickRoll = Math.random()*100;
+  let round = 7, pick = 200;
+  if(stock > 80) { round = 1; pick = Math.floor(Math.random()*32)+1; }
+  else if(stock > 65) { round = 2; pick = Math.floor(Math.random()*32)+33; }
+  else if(stock > 50) { round = 4; pick = Math.floor(Math.random()*64)+65; }
+  else if(stock > 35) { round = 6; pick = Math.floor(Math.random()*80)+129; }
+  else { round = 'UDFA'; pick = 'Undrafted'; }
+
+  if(round === 'UDFA'){
+    addLog('You went undrafted. Agents can still get you into camps. Tough break.');
+    // small money for tryouts
+    S.money += 800;
+  } else {
+    // assign team randomly from a list
+    const teams = ['Knights','Tide','Bucks','Guardians','Voyagers','Rangers','Thunder','Warriors','Titans','Grizzlies','Colts','Patriots','Vikings','Bears','Eagles','Sharks','Lions','Cowboys','Giants','Jets','Ravens','Saints','Dolphins','Steelers','Chargers','Chiefs','Rams','Cardinals','Seahawks','Buccaneers','Bengals','Falcons','Bills'];
+    const team = teams[Math.floor(Math.random()*teams.length)];
+    S.inNFL = true;
+    S.nflTeam = team;
+    S.money += 20000; // rookie signing money simplified
+    addLog(`Drafted in Round ${round}! Welcome to the NFL — ${team} picked you (pick ${pick}). Rookie money incoming.`);
+  }
+  saveState(); updateUI();
+}
+
+/* ====== Init canvas for tiny visual ====== */
+const canvas = el('field');
+const ctx = canvas.getContext('2d');
+function drawField(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // simple field rendering
+  ctx.fillStyle = '#03233d';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  for(let x=40; x<canvas.width; x+=40){
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke();
+  }
+  // player dot depending on skill
+  const x = 80 + (S.skill/100)*(canvas.width-160);
+  ctx.fillStyle = '#ffd27a';
+  ctx.beginPath(); ctx.arc(x, canvas.height/2, 18, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#e6f6ff';
+  ctx.font = '14px system-ui';
+  ctx.fillText('You', x-14, canvas.height/2+5);
+}
+drawField();
+
+/* ====== Button wiring ====== */
+el('nextDay').onclick = nextDay;
+el('train').onclick = train;
+el('study').onclick = study;
+el('party').onclick = party;
+el('volunteer').onclick = volunteer;
+el('recover').onclick = recover;
+el('interview').onclick = ()=>{ addLog('Pick a tone below to do an interview.'); };
+el('hype').onclick = ()=>interviewTone('hype');
+el('humble').onclick = ()=>interviewTone('humble');
+el('controversial').onclick = ()=>interviewTone('controversial');
+el('shop').onclick = ()=>addLog('Use the buy buttons on the right to shop.');
+el('buyJersey').onclick = ()=>shop('jersey');
+el('buyShoes').onclick = ()=>shop('shoes');
+el('buyCar').onclick = ()=>shop('car');
+el('playGame').onclick = playGameInteractive;
+el('autoGame').onclick = autoSimGame;
+el('declareDraft').onclick = declareDraft;
+el('stayAnother').onclick = ()=>{ addLog('You chose to stay another college season. Keep grinding.'); saveState(); updateUI(); };
+el('saveBtn').onclick = saveState;
+el('resetBtn').onclick = hardReset;
+
+/* ====== Save/load on start ====== */
+function init(){
+  // if no log entries, add welcome
+  if(!S.log || S.log.length === 0) addLog(`Welcome ${S.name}. Start your road to glory.`);
+  updateUI();
+  drawField();
+  saveState();
+}
+init();
+
+/* Optional keyboard cheats (for testing) */
+window.addEventListener('keydown', e=>{
+  if(e.key==='1') train();
+  if(e.key==='2') study();
+  if(e.key==='3') autoSimGame();
+});
